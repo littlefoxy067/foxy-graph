@@ -1,0 +1,33 @@
+name: FOXY graph daily loop
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: foxy-graph
+  cancel-in-progress: false
+
+jobs:
+  foxy:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Africa/Nairobi
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make today's FOXY commits
+        run: |
+          git config user.name "littlefoxy067"
+          git config user.email "253997816+littlefoxy067@users.noreply.github.com"
+          python3 foxy_daily.py --repo . --execute
+      - name: Push if new commits
+        run: |
+          if [ -n "$(git log origin/main..HEAD --oneline)" ]; then
+            git push
+          else
+            echo "OFF day"
+          fi
